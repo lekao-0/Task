@@ -1,0 +1,253 @@
+﻿<Window x:Class="TaskManager.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:TaskManager.ViewModels"
+        mc:Ignorable="d"
+        Title="Task Manager - Менеджер задач" 
+        Height="550" 
+        Width="700"
+        WindowStartupLocation="CenterScreen">
+    
+    <Window.Resources>
+        <!-- Стиль для заголовков -->
+        <Style x:Key="HeaderStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+            <Setter Property="Foreground" Value="#2C3E50"/>
+        </Style>
+
+        <!-- Стиль для кнопок -->
+        <Style TargetType="Button">
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Background" Value="#3498DB"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#2980B9"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Стиль для кнопки Удалить -->
+        <Style x:Key="DeleteButtonStyle" TargetType="Button">
+            <Setter Property="Padding" Value="8,3"/>
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Background" Value="#E74C3C"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#C0392B"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Шаблон для отображения задачи -->
+        <DataTemplate x:Key="TaskItemTemplate">
+            <Border BorderBrush="#BDC3C7" 
+                    BorderThickness="0,0,0,1" 
+                    Padding="10,8"
+                    Background="White">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- CheckBox для отметки выполнения -->
+                    <CheckBox Grid.Column="0" 
+                              IsChecked="{Binding IsCompleted}"
+                              VerticalAlignment="Center"
+                              Margin="0,0,10,0"/>
+                    
+                    <!-- Текст задачи (с зачёркиванием если выполнена) -->
+                    <TextBlock Grid.Column="1" 
+                               Text="{Binding Text}" 
+                               VerticalAlignment="Center"
+                               FontSize="14"
+                               TextWrapping="Wrap">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsCompleted}" Value="True">
+                                        <Setter Property="TextDecorations" Value="Strikethrough"/>
+                                        <Setter Property="Foreground" Value="#95A5A6"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+
+                    <!-- Дата создания -->
+                    <TextBlock Grid.Column="2" 
+                               Text="{Binding FormattedDate}" 
+                               VerticalAlignment="Center"
+                               FontSize="11"
+                               Foreground="#7F8C8D"
+                               Margin="10,0"/>
+
+                    <!-- Кнопка удаления -->
+                    <Button Grid.Column="3" 
+                            Content="✖ Удалить"
+                            Style="{StaticResource DeleteButtonStyle}"
+                            Command="{Binding DataContext.DeleteTaskCommand, RelativeSource={RelativeSource AncestorType=ListView}}"
+                            CommandParameter="{Binding}"/>
+                </Grid>
+            </Border>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid Margin="15">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Заголовок -->
+        <TextBlock Grid.Row="0" 
+                   Text="📋 Мой список задач" 
+                   Style="{StaticResource HeaderStyle}"
+                   HorizontalAlignment="Center"/>
+
+        <!-- Панель добавления задачи -->
+        <Border Grid.Row="1" 
+                Background="#ECF0F1" 
+                CornerRadius="8" 
+                Padding="10" 
+                Margin="0,0,0,15">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBox Grid.Column="0" 
+                         Text="{Binding NewTaskText, UpdateSourceTrigger=PropertyChanged}"
+                         FontSize="14"
+                         Padding="10"
+                         VerticalContentAlignment="Center"
+                         Tag="Введите новую задачу...">
+                    <TextBox.Resources>
+                        <VisualBrush x:Key="HintBrush" 
+                                     AlignmentX="Left" 
+                                     AlignmentY="Center" 
+                                     Stretch="None">
+                            <VisualBrush.Visual>
+                                <TextBlock Text="Введите новую задачу..." 
+                                           Foreground="LightGray"/>
+                            </VisualBrush.Visual>
+                        </VisualBrush>
+                    </TextBox.Resources>
+                    <TextBox.Style>
+                        <Style TargetType="TextBox">
+                            <Setter Property="Background" Value="White"/>
+                            <Setter Property="BorderBrush" Value="#BDC3C7"/>
+                            <Setter Property="BorderThickness" Value="1"/>
+                            <Style.Triggers>
+                                <Trigger Property="Text" Value="">
+                                    <Setter Property="Background" Value="{StaticResource HintBrush}"/>
+                                </Trigger>
+                                <Trigger Property="IsKeyboardFocused" Value="True">
+                                    <Setter Property="Background" Value="White"/>
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBox.Style>
+                    <TextBox.InputBindings>
+                        <KeyBinding Key="Enter" Command="{Binding AddTaskCommand}"/>
+                    </TextBox.InputBindings>
+                </TextBox>
+
+                <Button Grid.Column="1" 
+                        Content="➕ Добавить"
+                        Command="{Binding AddTaskCommand}"
+                        Width="100"/>
+            </Grid>
+        </Border>
+
+        <!-- Список задач -->
+        <ListView Grid.Row="2" 
+                  ItemsSource="{Binding Tasks}"
+                  ItemTemplate="{StaticResource TaskItemTemplate}"
+                  BorderBrush="#BDC3C7"
+                  BorderThickness="1"
+                  Background="White"
+                  Margin="0,0,0,10">
+            <ListView.ItemContainerStyle>
+                <Style TargetType="ListViewItem">
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                    <Setter Property="Padding" Value="0"/>
+                    <Setter Property="Margin" Value="0"/>
+                    <Setter Property="BorderThickness" Value="0"/>
+                </Style>
+            </ListView.ItemContainerStyle>
+        </ListView>
+
+        <!-- Информационная панель -->
+        <Border Grid.Row="3" 
+                Background="#34495E" 
+                CornerRadius="8" 
+                Padding="15,10"
+                Margin="0,5,0,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" 
+                            HorizontalAlignment="Center">
+                    <TextBlock Text="📊 Всего задач" 
+                               Foreground="#BDC3C7" 
+                               FontSize="12"
+                               HorizontalAlignment="Center"/>
+                    <TextBlock Text="{Binding TotalTasks}" 
+                               Foreground="White" 
+                               FontSize="24" 
+                               FontWeight="Bold"
+                               HorizontalAlignment="Center"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" 
+                            HorizontalAlignment="Center">
+                    <TextBlock Text="⏳ Активные" 
+                               Foreground="#BDC3C7" 
+                               FontSize="12"
+                               HorizontalAlignment="Center"/>
+                    <TextBlock Text="{Binding ActiveTasks}" 
+                               Foreground="#3498DB" 
+                               FontSize="24" 
+                               FontWeight="Bold"
+                               HorizontalAlignment="Center"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" 
+                            HorizontalAlignment="Center">
+                    <TextBlock Text="✅ Выполненные" 
+                               Foreground="#BDC3C7" 
+                               FontSize="12"
+                               HorizontalAlignment="Center"/>
+                    <TextBlock Text="{Binding CompletedTasks}" 
+                               Foreground="#2ECC71" 
+                               FontSize="24" 
+                               FontWeight="Bold"
+                               HorizontalAlignment="Center"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
